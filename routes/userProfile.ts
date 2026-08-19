@@ -58,6 +58,13 @@ export function getUserProfile () {
         if (!code) {
           throw new Error('Username is null')
         }
+
+        // Sanitize code to prevent RCE / SSTI
+        const forbiddenPattern = /\b(global|globalThis|Buffer|process|require|mainModule|child_process|fs|os|path|constructor|prototype|__proto__|Function|eval|import|exec|spawn|fork|Reflect|Proxy|Object|Symbol|arguments|this|window|document|module|exports|define|new)\b/i
+        if (forbiddenPattern.test(code) || code.includes('[') || code.includes(']') || code.includes('`')) {
+          throw new Error('Unsafe code execution blocked')
+        }
+
         username = eval(code) // eslint-disable-line no-eval
       } catch (err) {
         username = '\\' + username
